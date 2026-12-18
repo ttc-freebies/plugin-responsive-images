@@ -71,8 +71,10 @@ class Thumbs
           $srcSets->avif->srcset[$options->validSizes[$i]] = str_replace(' ', '%20', $fileSrc) . '.avif' . '?version=' . $hash . ' ' . $options->validSizes[$i] . 'w';
         }
 
-        \imagedestroy($sourceImage);
-        \imagedestroy($destImage);
+        if (PHP_VERSION_ID < 80000) {
+          \imagedestroy($sourceImage);
+          \imagedestroy($destImage);
+        }
 
         $sourceImage = null;
         $destImage = null;
@@ -143,7 +145,7 @@ class Thumbs
     if (extension_loaded($preferedDriver)) return $preferedDriver;
 
     if (extension_loaded('imagick')) return 'imagick';
-    if (extension_loaded('gd')) return 'imagick';
+    if (extension_loaded('gd')) return 'gd';
 
     throw new \RuntimeException('GD library is required for manipulation of images.');
   }
